@@ -224,3 +224,6 @@ __marimo__/
 
 # Configuración local de JetBrains
 .idea/
+
+# Lotes locales de movimientos
+/batches/
