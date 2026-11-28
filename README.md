@@ -1,31 +1,30 @@
 # EzUpdater
 
-A Python notebook for importing batches of expenses, income, and transfers for a selected ezBookkeeping account. Before submitting a batch, the notebook validates the account, resolves categories, and displays totals and possible duplicates.
+Import expenses, income, and transfers into ezBookkeeping from a Jupyter notebook. Each batch is tied to one account. You can preview the transactions, totals, and possible duplicates before submitting the batch.
 
-## Setup
+## Getting started
 
-You need uv, access to an ezBookkeeping instance, and an API token.
+Install uv and have your ezBookkeeping API URL and token handy. From the repository root, copy `.env.example` to `.env` and set `EZBOOKKEEPING_API_URL` to your API base URL, including `/api/v1`. If you export the same variable in your shell, it takes precedence over `.env`.
+
+Start JupyterLab from the repository root.
 
 ```sh
 uv sync --locked
 uv run --locked jupyter lab
 ```
 
-For a new installation, copy `.env.example` to `.env` in the repository root and set `EZBOOKKEEPING_API_URL`. Start Jupyter from that directory. An environment variable exported in your shell takes precedence over the value in `.env`.
-
-Open [import_transactions_by_account.ipynb](import_transactions_by_account.ipynb) and run the cells in order.
+Open [import_transactions_by_account.ipynb](import_transactions_by_account.ipynb) and run the cells in order. If you haven't set an API URL, enter it when prompted. The token prompt hides what you type.
 
 ## Import a batch
 
-1. If the API URL is missing from your configuration, enter the base URL when prompted, for example `https://ezbookkeeping.example.com/api/v1`. You can also set `EZBOOKKEEPING_API_URL` before starting Jupyter. The notebook asks for the API token in a hidden input field.
-2. Load accounts and categories from the API. Set `ACCOUNT` to the name of the account for the batch.
-3. Save each batch as its own TOML file in the Git-ignored `batches/` directory. In **Batch**, enter only the filename, for example `checking.toml`. Leave the field blank to fill in the notebook lists manually.
-4. Run **Validate the entire batch** and review the totals and any rows marked `REVIEW`. Validation compares the local date, type, account, and amount within the batch and against existing transactions. For transfers, it also compares the destination account and amount.
-5. Set `APPLY_CHANGES` to `True` and run **Apply changes**. The cell validates the batch again before submitting the first transaction and stops if it finds a possible duplicate.
+1. Run **Load accounts and categories**.
+2. In **Batch**, set `ACCOUNT` and fill in the transaction lists, or save a TOML file under `batches/` and enter its filename when prompted. Git ignores this directory.
+3. Run **Preview the batch**. Check the totals and investigate any rows marked `REVIEW`. The notebook looks for duplicates both within the batch and in ezBookkeeping. It matches transactions by local date, type, account, and amount. For transfers, it also checks the destination account and amount.
+4. Set `APPLY_CHANGES = True` and run **Submit the batch**. The notebook checks for duplicates again and submits the batch only if the check passes.
 
 ### TOML batch format
 
-Set `account` and add one table per transaction. You can omit unused sections and the optional `comment` and `parent` fields. Quote dates and amounts, and use positive amounts with up to two decimal places. Each transfer must involve the batch account, and both accounts must use the same currency. Replace the example account and category names with those configured in your ezBookkeeping instance.
+Set `account` and add one table for each transaction. Use the account and category names from your ezBookkeeping instance. Put dates and amounts in quotes and use positive amounts with up to two decimal places. Each transfer must include the batch account, and both accounts must use the same currency. You can omit unused sections and leave out `comment` and `parent` when you don't need them.
 
 ```toml
 account = "Checking"
@@ -48,10 +47,10 @@ destination = "Checking"
 category = "Transfer"
 ```
 
-The notebook uses the `America/Argentina/Salta` time zone (UTC−03:00). For expenses in the `Super` category without an explicit parent, the notebook looks up `Comida y bebida` (Food and Drink) for amounts below `100000` and `Vivienda y artículos para el hogar` (Housing and Household Items) for amounts at or above that threshold. These names match the categories configured in ezBookkeeping. You can change `SUPER_THRESHOLD` or specify the parent on the transaction row.
+The notebook uses the `America/Argentina/Salta` time zone (UTC−03:00). If you omit `parent` for a `Super` expense, the notebook uses `Comida y bebida` (Food and Drink) below `SUPER_THRESHOLD` and `Vivienda y artículos para el hogar` (Housing and Household Items) at or above it. The default threshold is `100000`. To choose a different parent, set `parent` on the transaction.
 
-The API receives transactions one at a time. If the import stops partway through, check which transactions ezBookkeeping recorded and remove those rows before validating the batch again. Before committing the notebook, reset `APPLY_CHANGES` to `False`, empty the transaction lists, and clear cell outputs.
+The notebook submits transactions one at a time. If an import is interrupted, check which transactions made it into ezBookkeeping and remove them from the batch before trying again. Before committing the notebook, set `APPLY_CHANGES = False`, empty the transaction lists, and clear the cell outputs.
 
 ## Delete transactions by ID
 
-Each `[CREATED]` line displays the ID returned by ezBookkeeping. In **Delete transactions by ID**, paste the IDs as quoted strings into `DELETE_IDS` and run the cell to review the list. Set `APPLY_DELETIONS` to `True` and rerun the cell to delete the transactions. If the operation stops partway through, remove IDs marked `[DELETED]` before retrying.
+Use the IDs printed on the `[CREATED]` lines. In **Delete transactions by ID**, add them to `DELETE_IDS` as quoted strings. Run the cell with `APPLY_DELETIONS = False` to preview the deletions. When you're ready, set it to `True` and run the cell again. If deletion is interrupted, remove the IDs marked `[DELETED]` before retrying.
