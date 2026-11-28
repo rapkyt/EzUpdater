@@ -222,8 +222,8 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Configuración local de JetBrains
+# Local JetBrains settings
 .idea/
 
-# Lotes locales de movimientos
+# Local transaction batches
 /batches/

@@ -1,57 +1,57 @@
 # EzUpdater
 
-Notebook de Python para cargar gastos, ingresos y transferencias por lote en una cuenta explícita de ezBookkeeping. Antes de enviar movimientos, valida la cuenta, resuelve las categorías y muestra los totales y posibles duplicados.
+A Python notebook for importing batches of expenses, income, and transfers for a selected ezBookkeeping account. Before submitting a batch, the notebook validates the account, resolves categories, and displays totals and possible duplicates.
 
-## Preparación
+## Setup
 
-Necesitás uv, acceso a la instancia de ezBookkeeping y un token de API.
+You need uv, access to an ezBookkeeping instance, and an API token.
 
 ```sh
 uv sync --locked
 uv run --locked jupyter lab
 ```
 
-En una instalación nueva, copiá `.env.example` a `.env` en la raíz del repo y editá `EZBOOKKEEPING_API_URL`. Iniciá Jupyter desde esa carpeta. Una variable exportada en la terminal tiene prioridad sobre el archivo.
+For a new installation, copy `.env.example` to `.env` in the repository root and set `EZBOOKKEEPING_API_URL`. Start Jupyter from that directory. An environment variable exported in your shell takes precedence over the value in `.env`.
 
-Abrí [import_transactions_by_account.ipynb](import_transactions_by_account.ipynb) y ejecutá las celdas en orden.
+Open [import_transactions_by_account.ipynb](import_transactions_by_account.ipynb) and run the cells in order.
 
-## Cargar un lote
+## Import a batch
 
-1. Si falta la URL en la configuración, ingresá la URL base de la API, por ejemplo `https://ezbookkeeping.example.com/api/v1`. También podés definir `EZBOOKKEEPING_API_URL` antes de iniciar Jupyter. El notebook pide el token en un campo oculto.
-2. Cargá las cuentas y categorías desde la API. Asigná a `ACCOUNT` el nombre de la cuenta para todo el lote.
-3. Guardá cada lote en su propio archivo dentro de `batches/` (carpeta ignorada por Git). En la sección **Batch**, ingresá solo el nombre del archivo, por ejemplo `galicia.toml`. Dejá el campo vacío si preferís completar las listas del notebook a mano.
-4. Ejecutá **Validate the entire batch** y revisá los totales y las filas marcadas `REVIEW`. La validación compara fecha local, tipo, cuenta e importe dentro del lote y contra los movimientos existentes. En transferencias también compara la cuenta y el importe de destino.
-5. Cambiá `APPLY_CHANGES` a `True` y ejecutá **Apply changes** para enviar el lote. Esta celda vuelve a validar el lote antes de enviar el primer movimiento y se detiene si encuentra un posible duplicado.
+1. If the API URL is missing from your configuration, enter the base URL when prompted, for example `https://ezbookkeeping.example.com/api/v1`. You can also set `EZBOOKKEEPING_API_URL` before starting Jupyter. The notebook asks for the API token in a hidden input field.
+2. Load accounts and categories from the API. Set `ACCOUNT` to the name of the account for the batch.
+3. Save each batch as its own TOML file in the Git-ignored `batches/` directory. In **Batch**, enter only the filename, for example `checking.toml`. Leave the field blank to fill in the notebook lists manually.
+4. Run **Validate the entire batch** and review the totals and any rows marked `REVIEW`. Validation compares the local date, type, account, and amount within the batch and against existing transactions. For transfers, it also compares the destination account and amount.
+5. Set `APPLY_CHANGES` to `True` and run **Apply changes**. The cell validates the batch again before submitting the first transaction and stops if it finds a possible duplicate.
 
-### Formato del lote TOML
+### TOML batch format
 
-Indicá `account` y agregá una tabla por movimiento. Podés omitir las secciones que no uses y los campos opcionales `comment` y `parent`. Escribí las fechas e importes entre comillas. Usá importes positivos con hasta dos decimales. Cada transferencia tiene que incluir la cuenta del lote y usar la misma moneda en ambas cuentas.
+Set `account` and add one table per transaction. You can omit unused sections and the optional `comment` and `parent` fields. Quote dates and amounts, and use positive amounts with up to two decimal places. Each transfer must involve the batch account, and both accounts must use the same currency. Replace the example account and category names with those configured in your ezBookkeeping instance.
 
 ```toml
-account = "Cuenta corriente"
+account = "Checking"
 
 [[expenses]]
 date = "2026-01-15"
 amount = "1234.56"
-category = "Super"
+category = "Groceries"
 
 [[incomes]]
 date = "2026-01-16"
 amount = "100.00"
-category = "Rendimientos"
+category = "Interest"
 
 [[transfers]]
 date = "2026-01-17"
 amount = "5000.00"
-source = "Ahorros"
-destination = "Cuenta corriente"
-category = "Transferencia"
+source = "Savings"
+destination = "Checking"
+category = "Transfer"
 ```
 
-El notebook usa la zona horaria `America/Argentina/Salta` (UTC−03:00). Para gastos en la categoría `Super` sin categoría padre explícita, asigna `Comida y bebida` a importes menores que `100000` y `Vivienda y artículos para el hogar` a partir de ese importe. Podés cambiar el umbral en `SUPER_THRESHOLD` o indicar la categoría padre en la fila.
+The notebook uses the `America/Argentina/Salta` time zone (UTC−03:00). For expenses in the `Super` category without an explicit parent, the notebook looks up `Comida y bebida` (Food and Drink) for amounts below `100000` and `Vivienda y artículos para el hogar` (Housing and Household Items) for amounts at or above that threshold. These names match the categories configured in ezBookkeeping. You can change `SUPER_THRESHOLD` or specify the parent on the transaction row.
 
-La API recibe los movimientos uno por uno. Si la carga se interrumpe, revisá qué quedó registrado en ezBookkeeping y quitá esas filas del lote antes de volver a validarlo. Antes de guardar cambios en Git, restaurá `APPLY_CHANGES = False`, vaciá las listas y limpiá las salidas de las celdas.
+The API receives transactions one at a time. If the import stops partway through, check which transactions ezBookkeeping recorded and remove those rows before validating the batch again. Before committing the notebook, reset `APPLY_CHANGES` to `False`, empty the transaction lists, and clear cell outputs.
 
-## Eliminar movimientos por ID
+## Delete transactions by ID
 
-Cada línea `[CREATED]` muestra el ID devuelto por ezBookkeeping. En **Delete transactions by ID**, pegá los IDs entre comillas en `DELETE_IDS` y ejecutá la celda para revisar la lista. Cambiá `APPLY_DELETIONS` a `True` y volvé a ejecutarla para eliminar. Si la operación se interrumpe, quitá de la lista los IDs marcados `[DELETED]` antes de reintentar.
+Each `[CREATED]` line displays the ID returned by ezBookkeeping. In **Delete transactions by ID**, paste the IDs as quoted strings into `DELETE_IDS` and run the cell to review the list. Set `APPLY_DELETIONS` to `True` and rerun the cell to delete the transactions. If the operation stops partway through, remove IDs marked `[DELETED]` before retrying.
