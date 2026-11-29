@@ -24,7 +24,7 @@ Open [import_transactions_by_account.ipynb](import_transactions_by_account.ipynb
 
 ### TOML batch format
 
-Set `account` and add one table for each transaction. Use the account and category names from your ezBookkeeping instance. Put dates and amounts in quotes and use positive amounts with up to two decimal places. Each transfer must include the batch account, and both accounts must use the same currency. You can omit unused sections and leave out `comment` and `parent` when you don't need them.
+Set `account` and add one table for each transaction. Use the account and category names from your ezBookkeeping instance. Put dates and amounts in quotes and use positive amounts with up to two decimal places. Each transfer must include the batch account, and cross-currency transfers must include a positive `destination_amount` in the destination currency. You can omit unused sections and leave out `comment` and `parent` when you don't need them.
 
 ```toml
 account = "Checking"
