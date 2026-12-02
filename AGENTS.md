@@ -1,5 +1,9 @@
 # Credit card statement imports
 
+## Expense categories
+
+When an expense's category or parent group is unclear, search the import logs in `output/` across all accounts for an earlier installment of the same purchase or a comparable expense. Use the merchant and description on the `[SUBMIT]` line and confirm the matching `[CREATED]` entry. Reuse the category when the precedent is clear. If the history is missing, conflicting, or leaves the parent group ambiguous, ask the user before generating the batch.
+
 ## Charge dates
 
 Use the card statement to identify which purchases and installments belong to each billing period. Keep the charge date when it falls after the previous statement's payment date and on or before the current statement's closing date. If the charge date is on or before the previous payment date, book it on the following calendar day. For example, if the previous statement was paid on November 3, book the October 30 Neuquén installment from the current statement on November 4.
