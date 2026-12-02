@@ -1,0 +1,1 @@
+For credit card payments, use the `Pago Tarjeta` category and the payment date. Unless the user specifies a time, omit `time` from the TOML so EzUpdater records the local time when it submits each payment to the API.

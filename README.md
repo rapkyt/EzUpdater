@@ -47,6 +47,8 @@ destination = "Checking"
 category = "Transfer"
 ```
 
+For an expense, income, or transfer, add an optional local clock time such as `time = "14:35:12"` alongside `date`. A `Pago Tarjeta` transfer with a date alone uses the local clock at each API submission and keeps the payment date from the batch. Other date-only rows default to 23:59:59.
+
 The notebook uses the `America/Argentina/Salta` time zone (UTC−03:00). If you omit `parent` for a `Super` expense, the notebook uses `Comida y bebida` (Food and Drink) below `SUPER_THRESHOLD` and `Vivienda y artículos para el hogar` (Housing and Household Items) at or above it. The default threshold is `100000`. To choose a different parent, set `parent` on the transaction.
 
 The notebook submits transactions one at a time. If an import is interrupted, check which transactions made it into ezBookkeeping and remove them from the batch before trying again. Before committing the notebook, set `APPLY_CHANGES = False`, empty the transaction lists, and clear the cell outputs.
