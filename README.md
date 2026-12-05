@@ -47,7 +47,7 @@ destination = "Checking"
 category = "Transfer"
 ```
 
-For an expense, income, or transfer, add an optional local clock time such as `time = "14:35:12"` alongside `date`. A `Pago Tarjeta` transfer with a date alone uses the local clock at each API submission and keeps the payment date from the batch. Other date-only rows default to 23:59:59.
+For an expense, income, or transfer, add an optional local clock time such as `time = "14:35:12"` alongside `date`. When the batch date matches the local date at submission, any row without an explicit time uses the local clock immediately before its API request. On other dates, date-only `Pago Tarjeta` transfers still use the local clock and all other date-only rows default to 23:59:59. The batch date is always preserved.
 
 The notebook uses the `America/Argentina/Salta` time zone (UTC−03:00). If you omit `parent` for a `Super` expense, the notebook uses `Comida y bebida` (Food and Drink) below `SUPER_THRESHOLD` and `Vivienda y artículos para el hogar` (Housing and Household Items) at or above it. The default threshold is `100000`. To choose a different parent, set `parent` on the transaction.
 
