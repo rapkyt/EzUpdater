@@ -1,6 +1,6 @@
 # EzUpdater
 
-Import expenses, income, and transfers into ezBookkeeping from a Jupyter notebook. Each batch is tied to one account. You can preview the transactions, totals, and possible duplicates before submitting the batch.
+Import expenses, income, and transfers into ezBookkeeping from a Jupyter notebook. Each batch has a default account. An individual `[[expenses]]` or `[[incomes]]` table can specify its own `account`. Duplicate checks cover these accounts too. You can preview the transactions, totals, and possible duplicates before submitting the batch.
 
 ## Getting started
 
